@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCLighthouse</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#f6f1e7; --card:#fffdf8; --line:#e6dccb; --ink:#2b2118; --muted:#7a6a58; --accent:#9a3412; --soft:#f8e9dc; --on:#fff; --head:Georgia, serif; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, -apple-system, "Segoe UI", sans-serif; }
+  h1, .brand b, .cause { font-family: var(--head); }
+  header { background: var(--card); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 12px; padding: 12px 24px 6px; flex-wrap: wrap; }
+  .logo { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: var(--on); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .brand b { display: block; font-size: 17px; } .brand span { color: var(--muted); font-size: 13px; }
+  .model { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .modelbox { display: flex; align-items: center; gap: 10px; border: 2px solid var(--accent); border-radius: 10px; padding: 5px 6px 5px 12px; background: var(--soft); }
+  .modelbox > span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--accent); }
+  #keybox { display: flex; gap: 8px; align-items: center; } #keymsg { font-size: 13px; }
+  .tabs { display: flex; gap: 4px; padding: 0 24px; }
+  .tabs button { border: 0; background: none; font: inherit; font-weight: 500; color: var(--muted); padding: 8px 14px; border-bottom: 2px solid transparent; cursor: pointer; }
+  .tabs button.on { color: var(--accent); border-color: var(--accent); }
+
+  .page { max-width: 1240px; margin: 0 auto; padding: 24px 24px 90px; display: flex; flex-direction: column; gap: 20px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+  .split { display: grid; grid-template-columns: 1fr 64px 1fr; gap: 16px; align-items: stretch; }
+  .or { align-self: center; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: var(--on);
+        display: grid; place-items: center; font: 700 20px var(--head); box-shadow: 0 4px 14px rgba(154,52,18,.3); }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } .or { justify-self: center; } }
+  .grid > section { display: flex; flex-direction: column; gap: 20px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; }
+  .card h2 { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 0 0 12px; }
+  .btn { border: 0; border-radius: 7px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; background: var(--accent); color: var(--on); white-space: nowrap; }
+  .btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); } .btn:disabled { opacity: .55; cursor: default; }
+  input, textarea { width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; font: inherit; font-size: 14px; background: var(--card); color: var(--ink); }
+  input:focus, textarea:focus { outline: 2px solid var(--soft); border-color: var(--accent); }
+  textarea { resize: vertical; height: 190px; }
+  .muted { color: var(--muted); font-size: 13.5px; } p { margin: 0 0 10px; } .hidden { display: none !important; }
+  .lead { font-size: 16px; color: var(--muted); margin: 0 0 16px; }
+  .stepno { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--on); font-size: 11px; margin-right: 6px; }
+
+  .demos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .demo { text-align: left; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 10px 12px; cursor: pointer; font: inherit; }
+  .demo:hover, .demo.on { border-color: var(--accent); } .demo.on { background: var(--soft); }
+  .demo b { display: block; font-size: 13.5px; font-weight: 600; } .demo span { font-size: 12px; color: var(--muted); }
+
+  .stepper { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .step { text-align: center; position: relative; }
+  .step:not(:last-child):after { content: ""; position: absolute; top: 13px; left: calc(50% + 18px); right: calc(-50% + 18px); height: 2px; background: var(--line); }
+  .num { width: 28px; height: 28px; margin: 0 auto 4px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); color: var(--muted); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .step b { display: block; font-size: 13px; } .step span { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  .step.run .num { border-color: var(--accent); color: var(--accent); animation: pulse 1s infinite; }
+  .step.done .num { background: #15803d; border-color: #15803d; color: #fff; }
+  .step.bad .num { background: #b42318; border-color: #b42318; color: #fff; }
+  .step.wait .num { background: #b45309; border-color: #b45309; color: #fff; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 5px var(--soft); } }
+  .activity { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 15px; }
+  .activity:empty { display: none; }
+  .activity div { padding: 6px 0; border-bottom: 1px dashed var(--line); } .activity b { color: var(--ink); } .activity .bad { color: #b42318; }
+  .activity .tool { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: var(--accent); padding: 2px 0 2px 18px; border: 0; }
+  .activity .working { color: var(--muted); font-style: italic; border: 0; }
+
+  .guide h3 { font-family: var(--head); font-size: 20px; margin: 0 0 14px; }
+  .guide div { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .guide b.n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on); display: grid; place-items: center; font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; margin-right: 6px; background: var(--soft); color: var(--accent); }
+  .badge.red { background: rgba(180,35,24,.12); color: #b42318; } .badge.green { background: rgba(21,128,61,.12); color: #15803d; }
+  .cause { font-size: 19px; font-weight: 600; margin: 10px 0 14px; line-height: 1.4; }
+  .two { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px; } .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 760px) { .two, .three, .demos { grid-template-columns: 1fr; } }
+  .sub { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 6px; }
+  ol, ul { margin: 0; padding-left: 18px; font-size: 14px; } li { margin-bottom: 6px; }
+  .chip { display: inline-block; font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; margin: 0 4px 4px 0; font-family: ui-monospace, Menlo, monospace; }
+  .plan { border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 14px; }
+  .decision { position: sticky; bottom: 12px; display: flex; gap: 10px; align-items: center; border: 2px solid #b45309; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 12px 16px; }
+  .final { border-left: 4px solid #15803d; } .error { border-left: 4px solid #b42318; color: #b42318; }
+
+
+  #chatbtn { position: fixed; right: 24px; bottom: 24px; border-radius: 28px; padding: 14px 22px; box-shadow: 0 8px 24px rgba(0,0,0,.18); z-index: 10; }
+  #chatbox { position: fixed; right: 24px; bottom: 24px; width: 400px; height: 560px; max-height: calc(100vh - 48px); z-index: 11;
+             display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+  .chathead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 8px 0 12px; }
+  .msg { max-width: 92%; padding: 8px 12px; border-radius: 10px; font-size: 14px; white-space: pre-wrap; }
+  .msg.me { align-self: flex-end; background: var(--accent); color: var(--on); } .msg.ai { align-self: flex-start; background: var(--soft); }
+  .msg .tool { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--accent); margin-top: 4px; }
+  .hint { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 16px; padding: 4px 10px; font: inherit; font-size: 12.5px; cursor: pointer; margin: 0 4px 6px 0; }
+  .askrow { display: flex; gap: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="logo">NC</div>
+    <div class="brand"><b>NCLighthouse</b><span>Agents that find why a defect happened and how to fix it</span></div>
+    <div class="model">
+      <div class="modelbox"><span>Gemini 2.5 Flash</span>
+        <div id="keybox"><input id="key" type="password" placeholder="Paste your Gemini API key" style="width:250px">
+          <button class="btn ghost" id="test">Test key</button><span id="keymsg"></span></div></div>
+    </div>
+  </div>
+  <nav class="tabs"><button id="t-over" class="on">Overview</button><button id="t-run">Analyse an NC</button></nav>
+</header>
+
+<div id="overview" class="page">
+  <div class="grid">
+    <section>
+      <div class="card">
+        <h1 style="margin:0 0 6px">NCLighthouse</h1>
+        <p class="lead">A team of AI agents that reads a defect report, investigates past cases with its own tools, checks itself and plans the fix. A chat agent also answers questions about the company's quality history.</p>
+        <button class="btn" onclick="tab('run')">Analyse an NC</button>
+      </div>
+      <div class="card"><h2>What is an NC?</h2>
+        <p>A <b>Non-Conformance</b> is a report written when a part fails a quality check, for example "bore oversize, 24.06 mm against 24.00 mm".</p></div>
+      <div class="card"><h2>Why I chose this project</h2>
+        <p>In my internship at a CNC company I saw the same defects come back again and again. The answer was usually in an old NC report that nobody reads, and weak fixes like "operator retrained" kept being repeated. Solving this needs search, reasoning, self-checking and a human decision, which is exactly what agentic AI is for.</p></div>
+      <div class="card"><h2>How it matches the course</h2>
+        <p>It uses what we learned in CDS405: LLM prompting and APIs (Gemini), RAG search over past cases, ReAct agents that choose their own LangChain tools, structured outputs, and a LangGraph workflow with a self-checking loop, human-in-the-loop approval and memory, served through FastAPI as a small multi-agent system.</p></div>
+      <div class="card"><h2>The data</h2>
+        <p>Real company NC data is confidential, so I made 500 dummy past NC records (each with a root cause and the fix that was applied) for the agents to learn from. You can type your own NC, or try one of the 6 demo cases.</p></div>
+    </section>
+    <section class="card"><h2>What the app does</h2><img src="/flow.png" alt="Flow chart" style="width:100%"></section>
+  </div>
+</div>
+
+<div id="analyse" class="page hidden">
+  <div class="split">
+    <div class="card"><h2>Describe the defect</h2>
+      <textarea id="desc" placeholder="Write what went wrong and what you noticed.&#10;&#10;Example: Rust found on parts at dispatch. They were washed but not oiled before packing."></textarea>
+      <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
+        <button id="go" class="btn">Analyse NC</button>
+        <span class="muted">Runs on <b>Gemini 2.5 Flash</b>. Paste your key at the top first.</span></div></div>
+    <div class="or">OR</div>
+    <div class="card"><h2>Pick a demo case</h2>
+      <p class="muted">Click one to fill the box, then press Analyse NC.</p>
+      <div id="demos" class="demos"></div></div>
+  </div>
+
+  <div class="card"><h2>Agent pipeline</h2>
+    <div id="steps" class="stepper"></div>
+    <div id="activity" class="activity"></div></div>
+
+  <div id="results" style="display:flex;flex-direction:column;gap:20px">
+    <div class="card guide"><h3>How to use</h3>
+      <div><b class="n">1</b><span>Describe the defect in the box above, <b>or</b> click a demo case to fill it in.</span></div>
+      <div><b class="n">2</b><span>Press <b>Analyse NC</b>. Each agent's work appears in the pipeline, line by line.</span></div>
+      <div><b class="n">3</b><span>Read the root cause and action plan here, then press <b>Approve</b> or <b>Reject</b>.</span></div>
+      <div><b class="n">?</b><span>Questions about past defects? Press <b>Ask NCLighthouse</b> at the bottom right.</span></div></div>
+  </div>
+
+  <div id="decision" class="card decision hidden">
+    <b style="white-space:nowrap">Your decision</b>
+    <input id="comment" placeholder="Reason, if you reject">
+    <button class="btn" onclick="decide('approve')">Approve</button>
+    <button class="btn ghost" onclick="decide('reject')">Reject</button>
+  </div>
+</div>
+
+
+<button id="chatbtn" class="btn">Ask NCLighthouse</button>
+<div id="chatbox" class="card hidden">
+  <div class="chathead"><h2 style="margin:0">Ask NCLighthouse</h2><button class="btn ghost" id="chatclose" style="padding:5px 12px">Close</button></div>
+  <p class="muted" style="margin:0 0 8px">Questions about the 500 past NCs. The agent looks the answer up with its tools.</p>
+  <div id="hints"></div>
+  <div id="msgs" class="msgs"></div>
+  <div class="askrow"><input id="question" placeholder="Ask about past defects"><button id="send" class="btn">Ask</button></div>
+</div>
+
+<script>
+const STEPS = [["intake", "Intake", "agent"], ["retriever", "Retriever", "tool"], ["analyst", "Analyst", "agent"],
+  ["critic", "Critic", "agent"], ["planner", "Planner", "agent"], ["trend", "Trend", "tool"], ["approval", "You", "human"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+let serverKey = false, runId = null, demo = null, demos = [], history = [];
+
+// ---- pipeline ----
+function drawSteps() {
+  $("steps").innerHTML = STEPS.map(([id, name, kind], i) =>
+    `<div class="step" id="s-${id}"><div class="num">${i + 1}</div><b>${name}</b><span>${kind}</span></div>`).join("");
+}
+const mark = (id, state) => $("s-" + id).className = "step " + state;
+function activity(line) {
+  document.querySelectorAll(".working").forEach(w => w.remove());
+  const [who, ...rest] = line.split(": ");
+  $("activity").innerHTML += line.startsWith("Analyst used ") ? `<div class="tool">used ${esc(line.slice(13))}</div>`
+    : `<div class="${line.includes("rejected") ? "bad" : ""}"><b>${esc(who)}:</b> ${esc(rest.join(": "))}</div>`;
+}
+const working = node => $("activity").innerHTML += `<div class="working">${STEPS.find(s => s[0] === node)[1]} is working...</div>`;
+function next(node, line) {
+  if (node === "critic") return line.includes("rejected") ? "analyst" : "planner";
+  return {intake: "retriever", retriever: "analyst", analyst: "critic", planner: "trend", trend: "approval"}[node];
+}
+
+async function stream(url, body) {
+  const reader = (await post(url, body)).body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, {stream: true});
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line.trim()) onEvent(JSON.parse(line)); }
+  }
+}
+
+function onEvent(e) {
+  if (e.error) { $("results").innerHTML = `<div class="card error">Error: ${esc(e.error)}</div>`; $("go").disabled = false; return; }
+  if (e.node) {
+    const line = e.log.join(" ");
+    e.log.forEach(activity);
+    mark(e.node, line.includes("rejected") ? "bad" : "done");
+    const n = next(e.node, line); if (n) { mark(n, "run"); if (n !== "approval") working(n); }
+    return;
+  }
+  runId = e.run_id;
+  $("results").innerHTML = resultHTML(e);
+  if (e.waiting) {
+    mark("approval", "wait"); activity("You: waiting for your decision"); $("decision").classList.remove("hidden");
+    $("results").scrollIntoView({behavior: "smooth"});
+  } else {
+    $("results").innerHTML += `<div class="card final"><h2>Approved</h2>Root cause and action plan approved.` +
+      (demo ? `<div class="muted" style="margin-top:6px">Expected answer for this demo: ${esc(demo.expected)}</div>` : "") + "</div>";
+    $("go").disabled = false;
+  }
+}
+
+function resultHTML(e) {
+  const a = e.answer, p = e.plan, t = e.trend;
+  return `<div class="card"><h2>Root cause</h2>
+    <span class="badge">${esc(a.category)}</span>${e.review && e.review.approved ? '<span class="badge green">Checked by Critic</span>' : ""}
+    ${t.repeat ? `<span class="badge red">Repeat: ${t.same_cause} similar in 12 months</span>` : ""}
+    <div class="cause">${esc(a.root_cause)}</div>
+    <div class="two">
+      <div><div class="sub">5 Whys</div><ol>${a.five_whys.map(w => `<li><b>${esc(w.why)}</b><br>${esc(w.because)}</li>`).join("")}</ol></div>
+      <div><div class="sub">Evidence (past NCs)</div>${[...new Set(a.evidence)].map(id => `<span class="chip">${esc(id)}</span>`).join("")}
+        <div class="sub" style="margin-top:14px">Severity</div>${esc(e.intake.severity)}, ${esc(e.intake.defect_type)}</div>
+    </div></div>
+    <div class="card"><h2>Action plan</h2><div class="three">
+      <div class="plan"><div class="sub">Contain now</div>${esc(p.containment)}</div>
+      <div class="plan"><div class="sub">Correct</div><ul>${p.corrective.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="plan"><div class="sub">Prevent</div><ul>${p.preventive.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    </div></div>`;
+}
+
+async function decide(action) {
+  $("decision").classList.add("hidden");
+  mark("approval", action === "reject" ? "bad" : "done");
+  if (action === "reject") { mark("analyst", "run"); working("analyst"); }
+  await stream("/decide", {run_id: runId, action, comment: $("comment").value});
+}
+
+$("go").onclick = async () => {
+  if ($("desc").value.trim().length < 15) { $("desc").focus(); return; }
+  if (needKey()) return;
+  $("go").disabled = true; drawSteps(); mark("intake", "run"); $("activity").innerHTML = ""; working("intake");
+  $("decision").classList.add("hidden"); $("results").innerHTML = "";
+  const isDemo = demo && demo.description === $("desc").value;
+  await stream("/run", {description: $("desc").value, date: isDemo ? demo.date : "", api_key: $("key").value});
+};
+
+// ---- chat ----
+function addMsg(who, text, tools = []) {
+  $("msgs").innerHTML += `<div class="msg ${who}">${esc(text)}${tools.map(t => `<div class="tool">used ${esc(t)}</div>`).join("")}</div>`;
+  $("msgs").scrollTop = 1e9;
+}
+async function askQuestion(q) {
+  if (!q.trim()) return;
+  if (needKey()) return;
+  addMsg("me", q); $("question").value = ""; $("send").disabled = true; addMsg("ai", "Looking it up...");
+  const r = await (await post("/ask", {question: q, history, api_key: $("key").value})).json();
+  $("msgs").lastChild.remove(); addMsg("ai", r.answer, r.tools);
+  history.push(["user", q], ["assistant", r.answer]); $("send").disabled = false;
+}
+$("chatbtn").onclick = () => { $("chatbox").classList.remove("hidden"); $("chatbtn").classList.add("hidden"); $("question").focus(); };
+$("chatclose").onclick = () => { $("chatbox").classList.add("hidden"); $("chatbtn").classList.remove("hidden"); };
+$("send").onclick = () => askQuestion($("question").value);
+$("question").onkeydown = e => { if (e.key === "Enter") askQuestion($("question").value); };
+$("hints").innerHTML = ["Which defect happens most often?", "Which causes come back after the fix?", "What usually causes rust here?"]
+  .map(h => `<button class="hint">${h}</button>`).join("");
+document.querySelectorAll(".hint").forEach(b => b.onclick = () => askQuestion(b.textContent));
+
+// ---- key, tabs, start ----
+$("test").onclick = async () => {
+  $("keymsg").textContent = "Testing...";
+  const r = await (await post("/test_key", {api_key: $("key").value})).json();
+  $("keymsg").textContent = r.ok ? "Key works" : "Key failed"; $("keymsg").style.color = r.ok ? "#15803d" : "#b42318";
+};
+function needKey() {  // stop and point at the key box if no key is available
+  if ($("key").value || serverKey) return false;
+  $("keymsg").textContent = "Paste your Gemini API key first"; $("keymsg").style.color = "#b42318"; $("key").focus();
+  return true;
+}
+const PAGES = {over: "overview", run: "analyse"};
+function tab(t) {
+  for (const [k, page] of Object.entries(PAGES)) { $(page).classList.toggle("hidden", k !== t); $("t-" + k).classList.toggle("on", k === t); }
+}
+for (const k of Object.keys(PAGES)) $("t-" + k).onclick = () => tab(k);
+$("desc").oninput = () => { demo = null; document.querySelectorAll(".demo").forEach(d => d.classList.remove("on")); };
+
+(async () => {
+  let setup;
+  while (!setup) {  // the server may still be starting: keep trying
+    try { setup = await (await fetch("/setup")).json(); } catch { await new Promise(r => setTimeout(r, 1500)); }
+  }
+  serverKey = setup.server_key;
+  if (serverKey) $("key").placeholder = "Optional: a key is already set";
+  demos = setup.demos;
+  $("demos").innerHTML = demos.map((d, i) => `<button class="demo" data-i="${i}"><b>${esc(d.title)}</b>
+    <span>${esc(d.description.slice(0, 55))}...</span></button>`).join("");
+  document.querySelectorAll(".demo").forEach(b => b.onclick = () => {
+    demo = demos[b.dataset.i]; $("desc").value = demo.description;
+    document.querySelectorAll(".demo").forEach(d => d.classList.toggle("on", d === b));
+  });
+  drawSteps();
+})();
+</script>
+</body>
+</html>

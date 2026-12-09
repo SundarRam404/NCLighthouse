@@ -1,0 +1,44 @@
+[
+ {
+  "title": "Rough surface after a program update",
+  "machine_model": "VMC-850",
+  "date": "2026-08-24",
+  "description": "Surface finish Ra 3.7 \u00b5m on part DM-3007, spec Ra 1.6 max. The problem started the day the updated part program was loaded. All machines running the new program show it. Built-up edge seen on the insert.",
+  "expected": "New program revision released with wrong feed per tooth for the finishing pass."
+ },
+ {
+  "title": "Bore oversize right after a tool change",
+  "machine_model": "LT-20",
+  "date": "2026-08-04",
+  "description": "Bore diameter oversize on part DM-3371: 24.057 mm against 24.000 +0.021. Size jumped suddenly right when the tool was swapped. A zero is missing in the offset value typed into the control.",
+  "expected": "Wrong tool wear offset entered manually by the operator after a tool change (decimal place error)."
+ },
+ {
+  "title": "Wavy finish and a humming spindle",
+  "machine_model": "HMC-500",
+  "date": "2026-08-29",
+  "description": "Poor surface finish on the milled face of part DM-7704, Ra 2.3 \u00b5m. Wavy pattern on the surface. Humming sound from the spindle head while cutting.",
+  "expected": "Spindle bearing wear causing vibration; chatter marks on finished faces."
+ },
+ {
+  "title": "Soft parts from the furnace",
+  "machine_model": "FURN-SQ",
+  "date": "2026-08-15",
+  "description": "Hardness below specification on part DM-8203 after heat treatment. The reference probe reads lower than the furnace display.",
+  "expected": "Furnace control thermocouple drifted; actual temperature lower than displayed."
+ },
+ {
+  "title": "Loose bolts at final audit",
+  "machine_model": "",
+  "date": "2026-08-19",
+  "description": "Assembly failure on DM-3998 at final audit, bolts found loose. The torque tester showed 18% error on the line's torque wrench.",
+  "expected": "Torque wrench out of calibration; bolts under-torqued."
+ },
+ {
+  "title": "Rust found at dispatch",
+  "machine_model": "",
+  "date": "2026-09-24",
+  "description": "Rust observed on part DM-2205 at dispatch. Parts were washed but the instruction sheet does not mention oiling.",
+  "expected": "Rust preventive oil not applied after final washing; step not in the work instruction."
+ }
+]
