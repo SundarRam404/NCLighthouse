@@ -14,10 +14,8 @@
   .bar { display: flex; align-items: center; gap: 12px; padding: 12px 24px 6px; flex-wrap: wrap; }
   .logo { width: 34px; height: 34px; border-radius: 8px; background: var(--accent); color: var(--on); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
   .brand b { display: block; font-size: 17px; } .brand span { color: var(--muted); font-size: 13px; }
-  .model { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .modelbox { display: flex; align-items: center; gap: 10px; border: 2px solid var(--accent); border-radius: 10px; padding: 5px 6px 5px 12px; background: var(--soft); }
-  .modelbox > span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--accent); }
-  #keybox { display: flex; gap: 8px; align-items: center; } #keymsg { font-size: 13px; }
+  .alert { background: #b42318; color: #fff; text-align: center; font-size: 19px; font-weight: 700; padding: 12px 20px; }
+  .alert span { display: block; font-size: 14px; font-weight: 500; }
   .tabs { display: flex; gap: 4px; padding: 0 24px; }
   .tabs button { border: 0; background: none; font: inherit; font-weight: 500; color: var(--muted); padding: 8px 14px; border-bottom: 2px solid transparent; cursor: pointer; }
   .tabs button.on { color: var(--accent); border-color: var(--accent); }
@@ -95,12 +93,9 @@
   <div class="bar">
     <div class="logo">NC</div>
     <div class="brand"><b>NCLighthouse</b><span>Agents that find why a defect happened and how to fix it</span></div>
-    <div class="model">
-      <div class="modelbox"><span>Gemini 2.5 Flash</span>
-        <div id="keybox"><input id="key" type="password" placeholder="Paste your Gemini API key" style="width:250px">
-          <button class="btn ghost" id="test">Test key</button><span id="keymsg"></span></div></div>
-    </div>
   </div>
+  <div id="alert" class="alert hidden">GEMINI_API_KEY IS NOT SET
+    <span>Put your key in the .env file (see .env.example) and restart the app.</span></div>
   <nav class="tabs"><button id="t-over" class="on">Overview</button><button id="t-run">Analyse an NC</button></nav>
 </header>
 
@@ -131,7 +126,7 @@
       <textarea id="desc" placeholder="Write what went wrong and what you noticed.&#10;&#10;Example: Rust found on parts at dispatch. They were washed but not oiled before packing."></textarea>
       <div style="display:flex;gap:14px;align-items:center;margin-top:12px">
         <button id="go" class="btn">Analyse NC</button>
-        <span class="muted">Runs on <b>Gemini 2.5 Flash</b>. Paste your key at the top first.</span></div></div>
+        <span class="muted">Runs on <b>Gemini 2.5 Flash</b>.</span></div></div>
     <div class="or">OR</div>
     <div class="card"><h2>Pick a demo case</h2>
       <p class="muted">Click one to fill the box, then press Analyse NC.</p>
@@ -174,7 +169,7 @@ const STEPS = [["intake", "Intake", "agent"], ["retriever", "Retriever", "tool"]
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const post = (url, body) => fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-let serverKey = false, runId = null, demo = null, demos = [], history = [];
+let hasKey = false, runId = null, demo = null, demos = [], history = [];
 
 // ---- pipeline ----
 function drawSteps() {
@@ -258,7 +253,7 @@ $("go").onclick = async () => {
   $("go").disabled = true; drawSteps(); mark("intake", "run"); $("activity").innerHTML = ""; working("intake");
   $("decision").classList.add("hidden"); $("results").innerHTML = "";
   const isDemo = demo && demo.description === $("desc").value;
-  await stream("/run", {description: $("desc").value, date: isDemo ? demo.date : "", api_key: $("key").value});
+  await stream("/run", {description: $("desc").value, date: isDemo ? demo.date : ""});
 };
 
 // ---- chat ----
@@ -270,7 +265,7 @@ async function askQuestion(q) {
   if (!q.trim()) return;
   if (needKey()) return;
   addMsg("me", q); $("question").value = ""; $("send").disabled = true; addMsg("ai", "Looking it up...");
-  const r = await (await post("/ask", {question: q, history, api_key: $("key").value})).json();
+  const r = await (await post("/ask", {question: q, history})).json();
   $("msgs").lastChild.remove(); addMsg("ai", r.answer, r.tools);
   history.push(["user", q], ["assistant", r.answer]); $("send").disabled = false;
 }
@@ -282,15 +277,10 @@ $("hints").innerHTML = ["Which defect happens most often?", "Which causes come b
   .map(h => `<button class="hint">${h}</button>`).join("");
 document.querySelectorAll(".hint").forEach(b => b.onclick = () => askQuestion(b.textContent));
 
-// ---- key, tabs, start ----
-$("test").onclick = async () => {
-  $("keymsg").textContent = "Testing...";
-  const r = await (await post("/test_key", {api_key: $("key").value})).json();
-  $("keymsg").textContent = r.ok ? "Key works" : "Key failed"; $("keymsg").style.color = r.ok ? "#15803d" : "#b42318";
-};
-function needKey() {  // stop and point at the key box if no key is available
-  if ($("key").value || serverKey) return false;
-  $("keymsg").textContent = "Paste your Gemini API key first"; $("keymsg").style.color = "#b42318"; $("key").focus();
+// ---- tabs, start ----
+function needKey() {  // no key on the server: show the red banner and stop
+  if (hasKey) return false;
+  $("alert").classList.remove("hidden"); window.scrollTo({top: 0, behavior: "smooth"});
   return true;
 }
 const PAGES = {over: "overview", run: "analyse"};
@@ -305,8 +295,8 @@ $("desc").oninput = () => { demo = null; document.querySelectorAll(".demo").forE
   while (!setup) {  // the server may still be starting: keep trying
     try { setup = await (await fetch("/setup")).json(); } catch { await new Promise(r => setTimeout(r, 1500)); }
   }
-  serverKey = setup.server_key;
-  if (serverKey) $("key").placeholder = "Optional: a key is already set";
+  hasKey = setup.has_key;
+  $("alert").classList.toggle("hidden", hasKey);
   demos = setup.demos;
   $("demos").innerHTML = demos.map((d, i) => `<button class="demo" data-i="${i}"><b>${esc(d.title)}</b>
     <span>${esc(d.description.slice(0, 55))}...</span></button>`).join("");

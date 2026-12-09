@@ -47,27 +47,28 @@ Easiest: double-click
 - Mac: `Start NCLighthouse.command`
 - Windows: `Start NCLighthouse (Windows).bat` (extract the zip first)
 
-This installs Python 3.12 and the packages into `.venv` and opens http://localhost:8000. The first run needs internet and takes a few minutes.
+This installs Python 3.12 and the packages into `.venv`, asks for your Gemini API key once (saved to `.env`), and opens http://localhost:8000. The first run needs internet and takes a few minutes.
 
 Manual:
 
 ```bash
 pip install -r requirements.txt
+cp .env.example .env      # then put your key in .env
 uvicorn app:app --port 8000
 ```
 
-Then open http://localhost:8000, paste your Gemini API key at the top, type a defect or click a demo case, and press **Analyse NC**.
+Then open http://localhost:8000, type a defect or click a demo case, and press **Analyse NC**.
 
 ## Configuration
 
-The app needs a Gemini API key (free: https://aistudio.google.com/apikey). No keys are stored in this repo. Two options:
+The app reads its Gemini API key only from the environment variable `GEMINI_API_KEY` (free key: https://aistudio.google.com/apikey). No keys are stored in this repo.
 
-- paste the key in the box at the top of the app, or
-- copy `.env.example` to `.env` (or set the variables in your hosting dashboard):
+- **Local:** copy `.env.example` to `.env` and fill in the key (the Start files do this for you).
+- **Hosting:** set `GEMINI_API_KEY` in the dashboard (e.g. Render → Environment).
 
 | Variable | Needed? | Meaning |
 |---|---|---|
-| `GEMINI_API_KEY` | Optional | If set, the app uses this key and users don't need to paste one |
+| `GEMINI_API_KEY` | Yes | Your Gemini API key. Without it the app shows a red banner |
 
 ## Deploy
 

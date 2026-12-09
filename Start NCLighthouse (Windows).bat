@@ -12,6 +12,15 @@ uv pip install --python .venv\Scripts\python.exe -q -r requirements.txt
 if errorlevel 1 (echo Package install failed. Check your internet and try again. & pause & exit /b 1)
 
 echo.
+echo ==^> Gemini API key
+findstr /b /r "GEMINI_API_KEY=." .env >nul 2>nul
+if errorlevel 1 (
+  set /p KEY=Paste your Gemini API key and press Enter: 
+  call echo GEMINI_API_KEY=%%KEY%%> .env
+)
+echo Key is set in .env
+
+echo.
 echo ==^> Starting NCLighthouse
 start "" cmd /c "timeout /t 5 /nobreak >nul & start http://localhost:8000"
 echo Leave this window open while you use the app. Close it to stop.

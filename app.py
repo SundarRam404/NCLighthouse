@@ -18,11 +18,7 @@ from nclighthouse import DEMOS, build_graph, chat_agent, get_llm, run_agent  # n
 
 app = FastAPI()
 runs = {}  # run id -> (graph, config)
-SERVER_KEY = os.getenv("GEMINI_API_KEY", "")  # optional: set on the server so users don't need their own key
-
-
-def key(body):
-    return body.get("api_key") or SERVER_KEY
+KEY = os.getenv("GEMINI_API_KEY", "")  # set in .env (local) or in the hosting dashboard
 
 
 @app.get("/")
@@ -37,16 +33,7 @@ def flow():
 
 @app.get("/setup")
 def setup():
-    return {"demos": DEMOS, "server_key": bool(SERVER_KEY)}
-
-
-@app.post("/test_key")
-def test_key(body: dict):
-    try:
-        get_llm(key(body)).invoke("Reply with the word OK.")
-        return {"ok": True}
-    except Exception as e:
-        return {"ok": False, "error": str(e)[:200]}
+    return {"demos": DEMOS, "has_key": bool(KEY)}
 
 
 def stream(graph, payload, config, run_id):
@@ -66,7 +53,7 @@ def stream(graph, payload, config, run_id):
 @app.post("/run")
 def run(body: dict):
     nc = {"nc_id": "NC-NEW", "date": body.get("date") or str(date.today()), "description": body["description"]}
-    graph = build_graph(get_llm(key(body)))
+    graph = build_graph(get_llm(KEY))
     run_id = uuid.uuid4().hex
     runs[run_id] = (graph, {"configurable": {"thread_id": run_id}})
     return StreamingResponse(stream(graph, {"nc": nc}, runs[run_id][1], run_id), media_type="application/x-ndjson")
@@ -82,7 +69,7 @@ def decide(body: dict):
 @app.post("/ask")
 def ask_question(body: dict):
     try:
-        agent = chat_agent(get_llm(key(body)))
+        agent = chat_agent(get_llm(KEY))
         history = [tuple(m) for m in body.get("history", [])]
         answer, calls = run_agent(agent, history + [("user", body["question"])])
         return {"answer": answer, "tools": calls}
