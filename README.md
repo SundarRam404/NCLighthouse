@@ -4,8 +4,9 @@
 
 Sundar Ram R · 230200040 · CDS405 Agentic AI & Autonomous Intelligence (individual project)
 
-- Live demo: `<paste your deployment link>`
-- Video: `<paste your video link>`
+- **Live demo:** https://nclighthouse.onrender.com (free server: the first visit can take ~1 minute to wake up)
+- **GitHub:** https://github.com/SundarRam404/NCLighthouse
+- **Video:** `<paste your video link>`
 
 ## What it does
 
@@ -70,7 +71,7 @@ The app needs a Gemini API key (free: https://aistudio.google.com/apikey). No ke
 
 ## Deploy
 
-`render.yaml` and `Dockerfile` are included. On Render: New → Blueprint → pick this repo → set `GEMINI_API_KEY` → Deploy.
+`Live on Render (free web service). To deploy your own: New → Web Service → this repo → Build `pip install -r requirements.txt` → Start `uvicorn app:app --host 0.0.0.0 --port $PORT` → add `GEMINI_API_KEY`. `render.yaml` and `Dockerfile` are also included.
 
 ## Files
 
