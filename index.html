@@ -95,35 +95,44 @@
   .lc.wait .ic { background: var(--amber); color: var(--ink); } .lc.wait p { color: #d6d3d1; }
   @keyframes blink { 50% { opacity: .35; } }
 
-  .bento { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 14px; margin-top: 14px; transition: opacity .3s; }
+  .log { margin-top: 14px; padding: 20px 24px; }
+  .row { display: grid; grid-template-columns: 118px 1fr; gap: 14px; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; align-items: baseline; }
+  .row:last-child { border-bottom: 0; }
+  .row .who { font: 800 13px Manrope, sans-serif; }
+  .row.tool { padding: 3px 0; border: 0; }
+  .row.tool .who { font: 500 11px Inter, sans-serif; color: var(--faint); text-align: right; }
+  .row.tool code { font: 500 12.5px "JetBrains Mono", monospace; color: #7c3aed; background: #f5f3ff; border-radius: 6px; padding: 2px 8px; justify-self: start; }
+  .row.bad span { color: var(--red); }
+  .row.ok span { color: var(--green); }
+  .row.work span { color: var(--faint); font-style: italic; }
+  .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; transition: opacity .3s; align-items: stretch; }
   .bento.dim { opacity: .45; pointer-events: none; }
-  .empty { grid-column: span 3; border: 2px dashed #ddd3c8; background: transparent; text-align: center; padding: 50px; color: var(--faint); }
+  .empty { grid-column: span 2; border: 2px dashed #ddd3c8; background: transparent; text-align: center; padding: 50px; color: var(--faint); }
   .empty b { display: block; font: 800 20px Manrope, sans-serif; color: var(--muted); margin-bottom: 4px; }
-  .rc { grid-row: span 2; min-height: 430px; padding: 26px; }
-  .cause { font-size: 26px; line-height: 1.22; font-weight: 800; margin: 0 0 14px; }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .rc { min-height: 230px; padding: 24px; }
+  .cause { font-size: 21px; line-height: 1.28; font-weight: 800; margin: 0 0 12px; }
+  .fix { display: flex; flex-direction: column; gap: 10px; }
+  .fix h3 { margin: -4px 0 4px; font-size: 24px; }
+  .fix > div[class^="step"] { border-radius: 16px; padding: 14px 16px; font-size: 14px; }
+  .fix b { display: block; font: 800 13px Manrope, sans-serif; margin-bottom: 4px; }
+  .fix ul { margin: 0; padding-left: 18px; } .fix li { margin-bottom: 4px; }
+  .step1 { background: #fef3c7; } .step2 { background: var(--soft); } .step3 { background: #e3f4e8; }
+  .fix .decide { margin-top: auto; padding-top: 8px; }
+  .fix .approved { margin-top: auto; color: #fff; }
   .tg { display: inline-block; font: 700 11px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; margin: 0 6px 6px 0; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); }
   .tg.red { background: var(--red); border-color: var(--red); } .tg.green { background: #16a34a; border-color: #16a34a; }
   .decide { display: flex; gap: 8px; margin-top: 16px; }
-  .decide input { flex: 1; min-width: 0; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.12); color: #fff; border-radius: 14px; padding: 0 14px; font: 14px Inter, sans-serif; outline: none; }
-  .decide input::placeholder { color: rgba(255,255,255,.6); }
+  .decide input { flex: 1; min-width: 0; border: 1px solid var(--line); background: #fcfaf8; color: var(--ink); border-radius: 14px; padding: 0 14px; font: 14px Inter, sans-serif; outline: none; }
+  .decide input:focus { border-color: var(--accent); }
   .approved { margin-top: 16px; background: rgba(22,163,74,.92); border-radius: 14px; padding: 12px 16px; font: 700 14px Manrope, sans-serif; }
   .approved small { display: block; font: 400 12.5px Inter, sans-serif; opacity: .9; margin-top: 2px; }
-  .s { display: flex; gap: 10px; margin-bottom: 9px; font-size: 12.5px; color: var(--muted); }
+  .whys { padding: 22px 24px; }
+  .s { display: flex; gap: 12px; margin-bottom: 10px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .s:last-child { margin-bottom: 0; }
   .s span { flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--ink); color: #fdba74; display: grid; place-items: center; font: 800 11px Manrope, sans-serif; }
   .s b { display: block; color: var(--ink); font-size: 13px; font-weight: 600; }
-  .big { font-size: 52px; font-weight: 800; line-height: 1; }
-  .chart { display: flex; align-items: flex-end; gap: 6px; height: 96px; margin-top: 14px; }
-  .bc { flex: 1; text-align: center; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-  .bar { border-radius: 6px 6px 2px 2px; background: #e9e1d8; min-height: 6px; }
-  .bar.on { background: var(--accent); }
-  .bc i { font: 600 10px Inter, sans-serif; color: var(--faint); font-style: normal; margin-top: 4px; }
-  .ev code { display: inline-block; font: 500 12px "JetBrains Mono", monospace; color: #7c3aed; background: #f5f3ff; border-radius: 7px; padding: 3px 8px; margin: 0 5px 6px 0; }
-  .plan { grid-column: span 3; }
-  .pl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .pl > div { border-radius: 16px; padding: 14px 16px; font-size: 13.5px; }
-  .pl b { display: block; font: 800 12px Manrope, sans-serif; letter-spacing: .04em; margin-bottom: 6px; }
-  .pl ul { margin: 0; padding-left: 16px; } .pl li { margin-bottom: 4px; }
-  .err { grid-column: span 3; border-color: #fecaca; color: var(--red); }
+  .err { grid-column: span 2; border-color: #fecaca; color: var(--red); }
 
   .about { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 14px; }
   .about .flow { grid-row: span 2; }
@@ -147,12 +156,12 @@
 
   @media (max-width: 1100px) {
     .lane { grid-template-columns: repeat(4, 1fr); }
-    .home, .bento, .about { grid-template-columns: 1fr 1fr; } .home .photo, .rc { grid-column: span 2; grid-row: auto; }
-    .plan, .empty, .err { grid-column: span 2; } .how, .dgrid { grid-template-columns: 1fr 1fr; } nav .links { display: none; }
+    .home, .bento, .about { grid-template-columns: 1fr 1fr; } .home .photo { grid-column: span 2; grid-row: auto; }
+    .empty, .err { grid-column: span 2; } .how, .dgrid { grid-template-columns: 1fr 1fr; } nav .links { display: none; }
   }
   @media (max-width: 680px) {
-    .lane, .home, .bento, .about, .how, .pl, .dgrid { grid-template-columns: 1fr; }
-    .home .photo, .rc, .plan, .empty, .err { grid-column: auto; } .home h1 { font-size: 36px; } .composer { flex-direction: column; }
+    .lane, .home, .bento, .about, .how, .dgrid { grid-template-columns: 1fr; }
+    .home .photo, .empty, .err { grid-column: auto; } .home h1 { font-size: 36px; } .composer { flex-direction: column; }
   }
 </style>
 </head>
@@ -193,7 +202,8 @@
 
     <div class="prog"><div id="prog"></div></div>
     <div class="lane" id="lane"></div>
-    <div class="bento" id="results"><div class="t empty"><b>The report appears here</b>Root cause, 5 Whys, evidence, a 12-month trend and the action plan.</div></div>
+    <div class="t log hidden" id="log"><p class="lab">What each agent said</p><div id="feed"></div></div>
+    <div class="bento" id="results"><div class="t empty"><b>The report appears here</b>Root cause, 5 Whys and the fix to approve.</div></div>
   </section>
 
   <section id="how">
@@ -257,12 +267,19 @@ function card(id, state, text) {
   if (text !== undefined) c.querySelector("p").textContent = text;
   progress();
 }
+function say(who, text, kind = "") {
+  document.querySelectorAll(".row.work").forEach(r => r.remove());
+  $("log").classList.remove("hidden");
+  $("feed").innerHTML += kind === "tool"
+    ? `<div class="row tool"><span class="who">used tool</span><code>${esc(text)}</code></div>`
+    : `<div class="row ${kind}"><b class="who">${esc(who)}</b><span>${esc(text)}</span></div>`;
+}
 function progress() {
   const done = document.querySelectorAll(".lc.done").length;
   $("prog").style.width = (done / STEPS.length * 100) + "%";
 }
 function next(node, rejected) {
-  if (node === "critic") return rejected ? "analyst" : "planner";
+  if (node === "critic" || node === "approval") return rejected ? "analyst" : (node === "critic" ? "planner" : undefined);
   return {intake: "retriever", retriever: "analyst", analyst: "critic", planner: "trend", trend: "approval"}[node];
 }
 
@@ -291,14 +308,20 @@ function onEvent(e) {
     const tools = $("c-" + e.node).querySelector(".tools");
     let text = "", rejected = false;
     for (const line of e.log) {
-      if (line.startsWith("Analyst used ")) tools.innerHTML += `<code>${esc(line.slice(13).split("(")[0])}</code>`;
-      else { text = line.split(": ").slice(1).join(": "); if (line.includes("rejected")) rejected = true; }
+      if (line.startsWith("Analyst used ")) { tools.innerHTML += `<code>${esc(line.slice(13).split("(")[0])}</code>`; say("Analyst", line.slice(13), "tool"); }
+      else {
+        const [who, ...rest] = line.split(": ");
+        text = rest.join(": ");
+        if (line.includes("rejected")) rejected = true;
+        say(who, text, rejected ? "bad" : (who === "Critic" || text === "approved" ? "ok" : ""));
+      }
     }
     card(e.node, rejected ? "bad" : "done", text);
     const n = next(e.node, rejected);
     if (n) {
       if (n === "analyst") $("c-analyst").querySelector(".tools").innerHTML = "";
       card(n, n === "approval" ? "wait" : "run", n === "approval" ? "Waiting for your decision" : "Working...");
+      say(STEPS.find(s => s[0] === n)[1], n === "approval" ? "Waiting for your decision" : (n === "analyst" && rejected ? "Investigating again with the feedback..." : "Working..."), "work");
     }
     return;
   }
@@ -310,29 +333,23 @@ function onEvent(e) {
 
 function render(e) {
   const a = e.answer, p = e.plan, t = e.trend, sev = e.intake.severity;
-  const max = Math.max(1, ...t.months.map(m => m[1]));
-  const bars = t.months.map(([m, v]) => `<div class="bc"><div class="bar ${v ? "on" : ""}" style="height:${v / max * 80}%"></div><i>${"JFMAMJJASOND"[+m.slice(5) - 1]}</i></div>`).join("");
   const action = e.waiting
-    ? `<div class="decide"><input id="comment" placeholder="Reason, if you reject"><button class="btn peach" onclick="decide('approve')">Approve fix</button><button class="btn glass" onclick="decide('reject')">Reject</button></div>`
-    : `<div class="approved">✓ Root cause and action plan approved${demo ? `<small>Expected answer for this demo: ${esc(demo.expected)}</small>` : ""}</div>`;
+    ? `<div class="decide"><input id="comment" placeholder="Reason, if you reject the fix"><button class="btn accent" onclick="decide('approve')">Approve fix</button><button class="btn light" onclick="decide('reject')">Reject</button></div>`
+    : `<div class="approved">✓ Fix approved${demo ? `<small>Expected root cause for this demo: ${esc(demo.expected)}</small>` : ""}</div>`;
   $("results").className = "bento";
   $("results").innerHTML = `
-    <div class="t photo rc"><p class="lab">Root cause${e.review && e.review.approved ? " · checked by Critic" : ""}</p>
-      <div class="cause">${esc(a.root_cause)}</div>
-      <div><span class="tg">${esc(a.category)}</span><span class="tg ${sev === "Critical" || sev === "Major" ? "red" : ""}">${esc(sev)}</span>${t.repeat ? `<span class="tg red">Repeat ×${t.same_cause}</span>` : ""}</div>
-      ${action}</div>
-    <div class="t" style="grid-row:span 2"><p class="lab">5 Whys</p>${a.five_whys.map((w, i) =>
-      `<div class="s" style="margin-left:${i * 18}px"><span>${i + 1}</span><div><b>${esc(w.why)}</b>${esc(w.because)}</div></div>`).join("")}</div>
-    <div class="t"><p class="lab">${esc(e.intake.defect_type)} NCs · last 12 months</p>
-      <div style="display:flex;justify-content:space-between;align-items:end"><div class="big">${t.total}</div>
-      <span style="font:700 12px Inter;color:${t.repeat ? "var(--red)" : "var(--green)"}">${t.repeat ? "▲ repeat problem" : "not a repeat"}</span></div>
-      <div class="chart">${bars}</div></div>
-    <div class="t ev"><p class="lab">Evidence · past NCs</p>${[...new Set(a.evidence)].map(id => `<code>${esc(id)}</code>`).join("")}
-      <p class="muted" style="margin:6px 0 0;font-size:12.5px">${t.same_cause} of the last ${t.total} had the same ${esc(a.category)} cause.</p></div>
-    <div class="t plan"><p class="lab">Action plan</p><div class="pl">
-      <div style="background:#fef3c7"><b>CONTAIN NOW</b>${esc(p.containment)}</div>
-      <div style="background:var(--soft)"><b>CORRECT</b><ul>${p.corrective.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-      <div style="background:#e3f4e8"><b>PREVENT</b><ul>${p.preventive.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div></div>`;
+    <div class="col">
+      <div class="t photo rc"><p class="lab">Root cause${e.review && e.review.approved ? " · checked by Critic" : ""}</p>
+        <div class="cause">${esc(a.root_cause)}</div>
+        <div><span class="tg">${esc(a.category)}</span><span class="tg ${sev === "Critical" || sev === "Major" ? "red" : ""}">${esc(sev)}</span>${t.repeat ? `<span class="tg red">Repeat · ${t.same_cause} in 12 months</span>` : ""}</div></div>
+      <div class="t whys"><p class="lab">5 Whys</p>${a.five_whys.map((w, i) =>
+        `<div class="s"><span>${i + 1}</span><div><b>${esc(w.why)}</b>${esc(w.because)}</div></div>`).join("")}</div>
+    </div>
+    <div class="t fix"><p class="lab">The fix</p><h3>How we fix it</h3>
+      <div class="step1"><b>1 · Contain now</b>${esc(p.containment)}</div>
+      <div class="step2"><b>2 · Correct</b><ul>${p.corrective.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="step3"><b>3 · Prevent it coming back</b><ul>${p.preventive.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      ${action}</div>`;
 }
 
 async function decide(action) {
@@ -359,6 +376,7 @@ $("go").onclick = async () => {
   if ($("desc").value.trim().length < 15) { $("desc").focus(); return; }
   if (needKey()) return;
   $("go").disabled = true; drawLane(); card("intake", "run", "Working...");
+  $("feed").innerHTML = ""; say("Intake", "Working...", "work");
   window.scrollTo({top: $("lane").getBoundingClientRect().top + scrollY - 110, behavior: "smooth"});
   $("results").className = "bento dim";
   const isDemo = demo && demo.description === $("desc").value;

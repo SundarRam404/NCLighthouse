@@ -197,9 +197,6 @@ Give one containment step, corrective actions and preventive actions. Keep each 
     def trend_agent(s):
         t = json.loads(count_past_defects.invoke({"defect_type": s["intake"]["defect_type"], "category": s["answer"]["category"]}))
         t["repeat"] = t["same_cause"] >= 3
-        counts = PAST[PAST.defect_type == s["intake"]["defect_type"]].date.str[:7].value_counts()
-        months = pd.period_range(end=pd.Period(TODAY, "M"), periods=12, freq="M")
-        t["months"] = [[str(m), int(counts.get(str(m), 0))] for m in months]
         note = " - REPEAT problem, escalate" if t["repeat"] else ""
         return {"trend": t, "log": [f"Trend: {t['total']} {s['intake']['defect_type']} NCs in the last 12 months{note}"]}
 
