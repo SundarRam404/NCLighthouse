@@ -18,7 +18,7 @@ from nclighthouse import DEMOS, build_graph, chat_agent, get_llm, run_agent
 
 app = FastAPI()
 runs = {}
-KEY = os.getenv("GEMINI_API_KEY", "")
+KEY = os.getenv("GEMINI_API_KEY", "").strip().strip("\"'").strip()
 
 
 @app.get("/")

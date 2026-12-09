@@ -281,7 +281,10 @@ async function stream(url, body) {
 function onEvent(e) {
   if (e.error) {
     $("results").className = "bento";
-    $("results").innerHTML = `<div class="t err"><b>Something went wrong.</b> ${esc(e.error)}</div>`;
+    const msg = /API_KEY_INVALID|API key not valid/.test(e.error) ? "The Gemini API key is not valid. Check the GEMINI_API_KEY value and restart the app."
+      : /RESOURCE_EXHAUSTED|429/.test(e.error) ? "Gemini's free limit was reached. Wait a minute and try again." : e.error;
+    $("results").innerHTML = `<div class="t err"><b>Something went wrong.</b> ${esc(msg)}</div>`;
+    document.querySelectorAll(".lc.run").forEach(c => card(c.id.slice(2), "bad", "Stopped"));
     $("go").disabled = false; return;
   }
   if (e.node) {
@@ -356,6 +359,7 @@ $("go").onclick = async () => {
   if ($("desc").value.trim().length < 15) { $("desc").focus(); return; }
   if (needKey()) return;
   $("go").disabled = true; drawLane(); card("intake", "run", "Working...");
+  window.scrollTo({top: $("lane").getBoundingClientRect().top + scrollY - 110, behavior: "smooth"});
   $("results").className = "bento dim";
   const isDemo = demo && demo.description === $("desc").value;
   await stream("/run", {description: $("desc").value, date: isDemo ? demo.date : ""});
