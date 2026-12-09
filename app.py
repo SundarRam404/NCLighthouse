@@ -8,17 +8,17 @@ from fastapi.responses import FileResponse, StreamingResponse
 from langgraph.types import Command
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-if os.path.exists(f"{HERE}/.env"):  # optional settings file, see .env.example
+if os.path.exists(f"{HERE}/.env"):
     for line in open(f"{HERE}/.env"):
         if "=" in line and not line.startswith("#"):
             k, v = line.strip().split("=", 1)
             if v:
                 os.environ.setdefault(k, v)
-from nclighthouse import DEMOS, build_graph, chat_agent, get_llm, run_agent  # noqa: E402 (after .env is read)
+from nclighthouse import DEMOS, build_graph, chat_agent, get_llm, run_agent
 
 app = FastAPI()
-runs = {}  # run id -> (graph, config)
-KEY = os.getenv("GEMINI_API_KEY", "")  # set in .env (local) or in the hosting dashboard
+runs = {}
+KEY = os.getenv("GEMINI_API_KEY", "")
 
 
 @app.get("/")
@@ -31,13 +31,17 @@ def flow():
     return FileResponse(f"{HERE}/flow.png")
 
 
+@app.get("/hero.jpg")
+def hero():
+    return FileResponse(f"{HERE}/hero.jpg")
+
+
 @app.get("/setup")
 def setup():
     return {"demos": DEMOS, "has_key": bool(KEY)}
 
 
 def stream(graph, payload, config, run_id):
-    """Send each agent's result to the page as soon as it finishes (one JSON per line)."""
     try:
         for update in graph.stream(payload, config, stream_mode="updates"):
             for node, out in update.items():

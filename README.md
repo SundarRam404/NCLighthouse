@@ -82,6 +82,7 @@ The app reads its Gemini API key only from the environment variable `GEMINI_API_
 | `app.py` | FastAPI server that connects the page to the agents |
 | `index.html` | The web page |
 | `flow.png` | Flow chart |
+| `hero.jpg` | Lighthouse photo used on the page |
 | `data/past_ncs.csv` | 500 dummy past NC records (real data is confidential) |
 | `data/demos.json` | 6 demo cases |
 | `requirements.txt` | Python packages |

@@ -1,5 +1,4 @@
 @echo off
-rem Double-click to install everything and open NCLighthouse (Windows).
 cd /d "%~dp0"
 title NCLighthouse
 set "PATH=%USERPROFILE%\.local\bin;%PATH%"

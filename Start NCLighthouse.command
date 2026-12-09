@@ -1,5 +1,4 @@
 #!/bin/bash
-# Double-click to install everything and open NCLighthouse (macOS).
 cd "$(dirname "$0")"
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 step() { printf "\n\033[1m==> %s\033[0m\n" "$1"; }
