@@ -66,7 +66,19 @@
   .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font: 500 13px Inter, sans-serif; color: var(--ink); cursor: pointer; transition: all .12s; }
   .chip:hover { border-color: var(--accent); color: var(--accent); } .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  .prog { margin: 22px 0 14px; height: 6px; border-radius: 6px; background: #e9e1d8; overflow: hidden; }
+  .ordiv { display: flex; align-items: center; gap: 14px; margin: 22px 0 14px; }
+  .ordiv:before, .ordiv:after { content: ""; flex: 1; height: 2px; background: var(--line); }
+  .ordiv .or { width: 54px; height: 54px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 800 17px Manrope, sans-serif; box-shadow: 0 10px 24px -8px rgba(194,65,12,.6); }
+  .ordiv b { font: 800 22px Manrope, sans-serif; }
+  .dgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .dcard { text-align: left; border: 2px solid var(--line); background: #fff; border-radius: 18px; padding: 16px 18px; cursor: pointer; font: inherit; color: var(--ink); display: flex; gap: 14px; align-items: flex-start; transition: all .15s; }
+  .dcard:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(194,65,12,.5); }
+  .dcard.on { border-color: var(--accent); background: var(--soft); }
+  .dcard .no { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--soft); color: var(--accent); display: grid; place-items: center; font: 800 15px Manrope, sans-serif; }
+  .dcard.on .no { background: var(--accent); color: #fff; }
+  .dcard b { display: block; font: 800 16.5px Manrope, sans-serif; letter-spacing: -.01em; margin-bottom: 3px; }
+  .dcard span { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .prog { margin: 26px 0 14px; height: 6px; border-radius: 6px; background: #e9e1d8; overflow: hidden; }
   .prog div { width: 0; height: 100%; background: linear-gradient(90deg, #fdba74, var(--accent)); box-shadow: 0 0 12px #f97316; transition: width .5s; }
   .lane { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
   .lc { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px; position: relative; min-height: 158px; transition: all .25s; }
@@ -136,10 +148,10 @@
   @media (max-width: 1100px) {
     .lane { grid-template-columns: repeat(4, 1fr); }
     .home, .bento, .about { grid-template-columns: 1fr 1fr; } .home .photo, .rc { grid-column: span 2; grid-row: auto; }
-    .plan, .empty, .err { grid-column: span 2; } .how { grid-template-columns: 1fr 1fr; } nav .links { display: none; }
+    .plan, .empty, .err { grid-column: span 2; } .how, .dgrid { grid-template-columns: 1fr 1fr; } nav .links { display: none; }
   }
   @media (max-width: 680px) {
-    .lane, .home, .bento, .about, .how, .pl { grid-template-columns: 1fr; }
+    .lane, .home, .bento, .about, .how, .pl, .dgrid { grid-template-columns: 1fr; }
     .home .photo, .rc, .plan, .empty, .err { grid-column: auto; } .home h1 { font-size: 36px; } .composer { flex-direction: column; }
   }
 </style>
@@ -176,7 +188,8 @@
       <textarea id="desc" placeholder="What went wrong and what did you notice?  e.g. Rust found on parts at dispatch. They were washed but not oiled before packing."></textarea>
       <button id="go" class="btn accent">Analyse ↵</button>
     </div>
-    <div class="demos" id="demos"><span>Try a demo:</span></div>
+    <div class="ordiv"><span class="or">OR</span><b>Pick a demo case</b><span class="muted">click one, then press Analyse</span></div>
+    <div class="dgrid" id="demos"></div>
 
     <div class="prog"><div id="prog"></div></div>
     <div class="lane" id="lane"></div>
@@ -348,7 +361,7 @@ $("go").onclick = async () => {
   await stream("/run", {description: $("desc").value, date: isDemo ? demo.date : ""});
 };
 $("desc").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("go").click(); } };
-$("desc").oninput = () => { demo = null; document.querySelectorAll("#demos .chip").forEach(d => d.classList.remove("on")); };
+$("desc").oninput = () => { demo = null; document.querySelectorAll(".dcard").forEach(d => d.classList.remove("on")); };
 
 function addMsg(who, text, tools = []) {
   const body = esc(text).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/^\s*[*-] /gm, "• ");
@@ -379,10 +392,12 @@ document.querySelectorAll("#hints .chip").forEach(b => b.onclick = () => askQues
   hasKey = setup.has_key;
   $("alert").classList.toggle("hidden", hasKey);
   demos = setup.demos;
-  $("demos").innerHTML += demos.map((d, i) => `<button class="chip" data-i="${i}">${esc(d.title)}</button>`).join("");
-  document.querySelectorAll("#demos .chip").forEach(b => b.onclick = () => {
+  $("demos").innerHTML = demos.map((d, i) => `<button class="dcard" data-i="${i}"><span class="no">0${i + 1}</span>
+    <div><b>${esc(d.title)}</b><span>${esc(d.description)}</span></div></button>`).join("");
+  document.querySelectorAll(".dcard").forEach(b => b.onclick = () => {
     demo = demos[b.dataset.i]; $("desc").value = demo.description;
-    document.querySelectorAll("#demos .chip").forEach(d => d.classList.toggle("on", d === b));
+    document.querySelectorAll(".dcard").forEach(d => d.classList.toggle("on", d === b));
+    $("desc").scrollIntoView({behavior: "smooth", block: "center"});
   });
   drawLane();
 })();
