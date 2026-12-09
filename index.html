@@ -216,7 +216,7 @@
 
 <div id="chatbox" class="t hidden">
   <div class="pophead"><h3>Ask NCLighthouse</h3><button class="x" id="chatclose">✕</button></div>
-  <p class="muted" style="margin:6px 0 10px;font-size:13.5px">Ask about the 500 past NCs. The agent looks it up with its tools.</p>
+  <p class="muted" style="margin:6px 0 10px;font-size:13.5px">Ask about the app or the 500 past NCs. The agent looks facts up with its tools.</p>
   <div id="hints" class="demos" style="margin:0"></div>
   <div id="msgs" class="msgs"></div>
   <div class="askrow"><input id="question" placeholder="Ask about past defects"><button id="send" class="btn accent">Ask</button></div>
@@ -386,7 +386,7 @@ $("askopen").onclick = $("askopen2").onclick = openChat;
 $("chatclose").onclick = () => $("chatbox").classList.add("hidden");
 $("send").onclick = () => askQuestion($("question").value);
 $("question").onkeydown = e => { if (e.key === "Enter") askQuestion($("question").value); };
-$("hints").innerHTML = ["Which defect happens most often?", "Which causes come back after the fix?", "What usually causes rust here?"]
+$("hints").innerHTML = ["What does this app do?", "Which defect happens most often?", "Which causes come back after the fix?", "What usually causes rust here?"]
   .map(h => `<button class="chip">${h}</button>`).join("");
 document.querySelectorAll("#hints .chip").forEach(b => b.onclick = () => askQuestion(b.textContent));
 
